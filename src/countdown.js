@@ -21,7 +21,8 @@
    unlock anything, because unlocking is not done here. */
 (function () {
   var gate = document.getElementById('release-gate');
-  if (!gate) return;
+  if (!gate || gate.__mixrackReleaseInitialized) return;
+  gate.__mixrackReleaseInitialized = true;
 
   var clock = gate.querySelector('[data-countdown]');
   var note = gate.querySelector('[data-launch-note]');
@@ -31,6 +32,8 @@
   var offset = 0;          /* server clock minus this device's clock */
   var launchMs = null;
   var timer = null;
+  var pollTimer = null;
+  var inFlight = false;
   var state = '';
 
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
@@ -54,6 +57,7 @@
 
   function release(url) {
     stop();
+    if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
     gate.setAttribute('data-state', 'released');
     if (clock) clock.textContent = '';
     if (note) note.textContent = 'StudioZIO MixRack 1.0.0 is out. macOS 11 or newer, Universal.';
@@ -70,6 +74,7 @@
   }
 
   function waiting(launchAt) {
+    stop();
     gate.setAttribute('data-state', launchAt ? 'counting' : 'waiting');
     if (link) { link.removeAttribute('href'); link.setAttribute('aria-disabled', 'true'); }
 
@@ -87,8 +92,7 @@
       }) + ' in your time zone. The button turns on by itself.';
     }
     draw();
-    stop();
-    timer = setInterval(draw, 1000);
+    if (launchMs > Date.now() + offset) timer = setInterval(draw, 1000);
   }
 
   function apply(next) {
@@ -108,16 +112,19 @@
   /* The trailing slash is deliberate: the site sets trailingSlash, so the bare
      path 308s and every poll would pay a redirect it does not need. */
   function check() {
+    if (state === 'released' || inFlight) return;
+    inFlight = true;
     fetch('/api/release/', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (next) { if (next) apply(next); })
       /* A failed poll leaves what is on screen alone: the gate is the server's
          answer, and no answer is not a reason to light up a link. */
-      .catch(function () {});
+      .catch(function () {})
+      .then(function () { inFlight = false; });
   }
 
-  check();
   /* One re-ask a minute, so a page left open across the launch instant picks
-     it up without a reload. The endpoint is not cached. */
-  setInterval(check, 60000);
+     it up without a reload. Stop once the server confirms a released URL. */
+  pollTimer = setInterval(check, 60000);
+  check();
 })();
