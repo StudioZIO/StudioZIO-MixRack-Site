@@ -41,7 +41,8 @@ const ALLOWED_HOSTS = new Set([
   'studioziomixrack.vercel.app',
   'www.instagram.com',
   'www.youtube.com',
-  'www.kvraudio.com'
+  'www.kvraudio.com',
+  'patreon.com'
 ]);
 
 const FORBIDDEN = [
@@ -354,7 +355,7 @@ export function validateSource() {
   const headerEntries = (header.match(/<li><a href=/g) || []).length;
   if (headerEntries !== 10) throw new Error(`index.html: the header lists ${headerEntries} links across its two menus, wanted 10`);
   const footerEntries = (footer.match(/<li><a href=/g) || []).length;
-  if (footerEntries !== 6) throw new Error(`index.html: the footer lists ${footerEntries} links, wanted 6`);
+  if (footerEntries !== 9) throw new Error(`index.html: the footer lists ${footerEntries} links, wanted 9`);
 
   /* The film and its poster are real files of a sane size: a poster that is
      secretly a placeholder, or an .mp4 that is an HTML error page, both

@@ -17,7 +17,9 @@
 
   var COPY = {
     label: 'Cookie preference',
-    text: 'This site uses Google Analytics to count visits and to measure which ads bring people here. You are not added to an advertising audience, and no profile is built about you.',
+    text: 'This site uses Google Analytics cookies to count visits and to measure which ads bring people here. Ad personalisation stays switched off, so you are not added to an advertising audience.',
+    privacy: 'Privacy policy',
+    privacyHref: 'https://www.studiozio.tech/privacy/',
     accept: 'Accept',
     decline: 'Decline',
     reopen: 'Cookies'
@@ -33,7 +35,7 @@
       window.gtag('consent', 'update', {
         ad_storage: value,
         ad_user_data: value,
-        ad_personalization: value,
+        ad_personalization: 'denied',
         analytics_storage: value
       });
     }
@@ -69,7 +71,11 @@
 
     var p = document.createElement('p');
     p.className = 'consent-text';
-    p.textContent = COPY.text;
+    p.textContent = COPY.text + ' ';
+    var policy = document.createElement('a');
+    policy.href = COPY.privacyHref;
+    policy.textContent = COPY.privacy;
+    p.appendChild(policy);
 
     var actions = document.createElement('div');
     actions.className = 'consent-actions';
@@ -85,15 +91,9 @@
     banner.appendChild(inner);
     document.body.appendChild(banner);
 
-    /* Move focus in only when the visitor asked for the banner. On first
-       load it must not steal focus from the page they came to read. */
     if (restoreFocusTo) actions.firstChild.focus();
   }
 
-  /* A control to reopen the choice, so consent can be withdrawn as easily as
-     it was given. It is a <button>, not a link: it performs an action rather
-     than navigating. It joins the shared footer navigation, which every page
-     renders. */
   var reopen = button(COPY.reopen, 'consent-reopen', function () {
     if (banner) { close(reopen); } else { show(reopen); }
   });

@@ -138,9 +138,11 @@ function youtubeLink() {
 }
 
 function kvrLink(url, label) {
+  const short = label.includes('Mastering') ? 'KVR·MS' : label.includes('Tempo') ? 'KVR·TD' : 'KVR';
+  const width = short.length > 3 ? 62 : 42;
   return `<a class="kvr-link" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${label} — KVR Audio" title="${label} — KVR Audio">
-        <svg viewBox="0 0 42 22" aria-hidden="true">
-          <text x="1" y="16" fill="currentColor" font-family="monospace" font-size="13" font-weight="700" letter-spacing="1">KVR</text>
+        <svg viewBox="0 0 ${width} 22" aria-hidden="true">
+          <text x="2" y="16" fill="currentColor" font-family="monospace" font-size="12" font-weight="700" letter-spacing="0.5">${short}</text>
         </svg>
       </a>`;
 }
@@ -173,6 +175,9 @@ const FOOTER_LINKS = [
   ['Notes', `${HUB_WEBSITE}/notes/`, 'notes'],
   ['Contact', `${HUB_WEBSITE}/contact/`, 'contact'],
   ['Press kit', `${HUB_WEBSITE}/press/`, 'press'],
+  ['Early Access', `${HUB_WEBSITE}/early-access/`, 'early-access'],
+  ['Privacy', `${HUB_WEBSITE}/privacy/`, 'privacy'],
+  ['Patreon', 'https://patreon.com/StudioZIO', 'patreon'],
   ['ZIO', ZIO_WEBSITE, 'zio']
 ];
 
@@ -390,12 +395,12 @@ export function renderMixRack() {
         <div class="rise">
           <p class="eyebrow">StudioZIO software · Available now</p>
           <h1>StudioZIO MixRack</h1>
-          <p><a href="${HUB_WEBSITE}/products/">All StudioZIO products</a></p>
+          <p class="mt-sm"><a href="${HUB_WEBSITE}/products/">All StudioZIO products</a></p>
           <p class="lede">${escapeHtml(mixrack.description)} Build a signal chain from StudioZIO processing modules and shape a mix from one unified interface.</p>
+          <div class="mt-lg win-row"><a class="btn btn-primary" href="#launch">Download StudioZIO MixRack ${escapeHtml(mixrack.version)}</a><span class="win-planned"><span class="btn btn-disabled" aria-disabled="true">Download for Windows</span><span class="win-planned-note">Planned for 2027</span></span></div>
           <div class="chip-row mt-lg">
             ${chip(mixrack.manufacturer)}${chip(mixrack.platform)}${chip(`Version ${mixrack.version}`)}${chip('Available now', 'flag')}
           </div>
-          <p class="mt-lg win-row"><a class="btn btn-primary" href="#launch">Download StudioZIO MixRack ${escapeHtml(mixrack.version)}</a><span class="win-planned"><span class="btn btn-disabled" aria-disabled="true">Download for Windows</span><span class="win-planned-note">Planned for 2027</span></span></p>
         </div>
       </div>
     </section>
