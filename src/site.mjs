@@ -395,7 +395,7 @@ export function renderMixRack() {
           <div class="chip-row mt-lg">
             ${chip(mixrack.manufacturer)}${chip(mixrack.platform)}${chip(`Version ${mixrack.version}`)}${chip('Available now', 'flag')}
           </div>
-          <p class="mt-lg"><a class="btn btn-primary" href="#launch">Download StudioZIO MixRack ${escapeHtml(mixrack.version)}</a></p>
+          <p class="mt-lg win-row"><a class="btn btn-primary" href="#launch">Download StudioZIO MixRack ${escapeHtml(mixrack.version)}</a><span class="win-planned"><span class="btn btn-disabled" aria-disabled="true">Download for Windows</span><span class="win-planned-note">Planned for 2027</span></span></p>
         </div>
       </div>
     </section>
@@ -461,8 +461,9 @@ export function renderMixRack() {
           data-release-label="Get StudioZIO MixRack 1.0.0">
           <p class="launch-clock" data-countdown aria-live="off"></p>
           <p class="launch-note" data-launch-note>Released on 29 September 2026.</p>
-          <p class="launch-action" data-release>
+          <p class="launch-action win-row" data-release>
             <a class="btn btn-primary btn-armed" data-release-link aria-disabled="true">Get StudioZIO MixRack 1.0.0</a>
+            <span class="win-planned"><span class="btn btn-disabled" aria-disabled="true">Download for Windows</span><span class="win-planned-note">Planned for 2027</span></span>
           </p>
           <p class="launch-status sr-only" role="status" aria-live="polite"></p>
         </div>

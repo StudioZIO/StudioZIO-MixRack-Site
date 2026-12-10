@@ -416,6 +416,29 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   box-shadow: var(--glow-primary);   /* ring + tight shadow, never a bloom */
 }
 .btn-primary:hover, .btn-primary:focus-visible { filter: brightness(1.1); border-color: var(--primary); }
+/* Windows download not published yet: the same button, greyed out and inert,
+   with its planned year directly underneath (owner's call, 10 December 2026). */
+.win-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2.25rem 0.75rem; }
+.win-row:has(.win-planned) { padding-bottom: 1.6rem; }
+.win-planned { position: relative; display: inline-flex; }
+.win-planned-note {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.btn-disabled,
+.btn-disabled:hover {
+  color: var(--muted-foreground);
+  border-color: var(--border);
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 
 /* Announced, not shown: the clock is already on screen for anyone who can see
    it, and a live region repeating every tick would be unusable with a screen

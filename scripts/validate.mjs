@@ -49,6 +49,9 @@ const FORBIDDEN = [
   [/\/Users\/[a-z]+\//i, 'a path from somebody\'s machine'],
   [/-git-[a-z0-9-]*\.vercel\.app/i, 'a preview deployment URL'],
   [/[a-z0-9-]+-studiozios-projects\.vercel\.app/i, 'an internal Vercel alias'],
+  /* The only Windows wording allowed is the disabled "Download for Windows"
+     button with "Planned for 2027" under it (owner's call, 10 December 2026);
+     it is stripped before this list runs. */
   [/\bWindows\b/, 'a Windows claim (these plug-ins are macOS only)'],
   [/\btestimonial\b/i, 'a testimonial'],
   [/\baward-winning\b/i, 'an award claim'],
@@ -164,8 +167,10 @@ function checkDocument(name, page, { canonical = null } = {}) {
     }
   }
 
+  const WINDOWS_PLANNED = '<span class="win-planned"><span class="btn btn-disabled" aria-disabled="true">Download for Windows</span><span class="win-planned-note">Planned for 2027</span></span>';
+  const withoutPlanned = page.replaceAll(WINDOWS_PLANNED, '');
   for (const [pattern, what] of FORBIDDEN) {
-    if (pattern.test(page)) throw new Error(`${name}: contains ${what}`);
+    if (pattern.test(withoutPlanned)) throw new Error(`${name}: contains ${what}`);
   }
 
   if (!page.includes(`/assets/${STYLESHEET_FILE}`)) throw new Error(`${name}: stylesheet is not fingerprinted`);
