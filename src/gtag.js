@@ -32,10 +32,13 @@ var CONSENT_OPT_IN_REGIONS = [
    order does not matter there — but writing it this way is also correct if
    the calls were ever resolved last-wins, which the reverse order would not
    be. Either way the opt-in regions end up denied. */
+/* ad_personalization is denied everywhere and never granted by consent.js:
+   the banner tells every visitor they are not added to an advertising
+   audience, and the privacy policy says ad personalisation is always off. */
 gtag('consent', 'default', {
   ad_storage: 'granted',
   ad_user_data: 'granted',
-  ad_personalization: 'granted',
+  ad_personalization: 'denied',
   analytics_storage: 'granted'
 });
 gtag('consent', 'default', {
@@ -56,7 +59,7 @@ try {
     gtag('consent', 'update', {
       ad_storage: stored,
       ad_user_data: stored,
-      ad_personalization: stored,
+      ad_personalization: 'denied',
       analytics_storage: stored
     });
   }
@@ -114,11 +117,31 @@ try {
   studioZioDebug = window.location.search.indexOf('_dbg=1') !== -1;
 }
 
+/* ---- The owner's own visits ----------------------------------------------
+
+   `?_int=1` marks this browser as the owner's and `?_int=0` unmarks it. While
+   marked, every event carries traffic_type 'internal', which is what the
+   property's "Internal Traffic" data filter excludes from reports.
+
+   Kept in localStorage, not sessionStorage, so it outlasts the visit. Storage
+   is per-origin, so each site in the network is marked once per browser. */
+var STUDIOZIO_INTERNAL_KEY = 'studiozio-internal';
+var studioZioInternal = false;
+try {
+  var internalFlag = new URLSearchParams(window.location.search).get('_int');
+  if (internalFlag === '1') window.localStorage.setItem(STUDIOZIO_INTERNAL_KEY, '1');
+  else if (internalFlag === '0') window.localStorage.removeItem(STUDIOZIO_INTERNAL_KEY);
+  studioZioInternal = window.localStorage.getItem(STUDIOZIO_INTERNAL_KEY) === '1';
+} catch (e) {
+  studioZioInternal = window.location.search.indexOf('_int=1') !== -1;
+}
+
 var STUDIOZIO_MEASUREMENT_CONFIG = {
   linker: { domains: STUDIOZIO_NETWORK_DOMAINS, accept_incoming: true }
 };
 /* Added only when on. `debug_mode: false` behaves the same today, but a key
    that is simply absent cannot be misread by a future gtag build. */
 if (studioZioDebug) STUDIOZIO_MEASUREMENT_CONFIG.debug_mode = true;
+if (studioZioInternal) STUDIOZIO_MEASUREMENT_CONFIG.traffic_type = 'internal';
 
 gtag('config', 'G-VL8Z542XMP', STUDIOZIO_MEASUREMENT_CONFIG);
