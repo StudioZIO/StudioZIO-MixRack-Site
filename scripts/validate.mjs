@@ -186,6 +186,24 @@ function checkDocument(name, page, { canonical = null } = {}) {
   return { title, description, canonicalHref };
 }
 
+/* The banner and the privacy policy both say ad personalisation is always
+   off, so no consent call may set it to anything but 'denied'. And
+   traffic_type marks a visit as the owner's, which the property's data
+   filter then drops for good: set outside its guard, it would delete real
+   visitors from the reports. */
+for (const [name, source] of ['src/gtag.js', 'src/consent.js'].map((file) => [file, read(file)])) {
+  const lines = source.split('\n');
+  if (!lines.some((line) => line.includes('ad_personalization:'))) throw new Error(`${name}: no longer states ad_personalization`);
+  for (const line of lines) {
+    if (line.includes('ad_personalization:') && !line.includes("ad_personalization: 'denied'")) {
+      throw new Error(`${name}: ad personalisation must stay off: ${line.trim()}`);
+    }
+    if (/traffic_type\s*[:=]/.test(line) && !line.includes('if (studioZioInternal)')) {
+      throw new Error(`${name}: traffic_type is set outside the opt-in guard, so real visitors would be filtered out: ${line.trim()}`);
+    }
+  }
+}
+
 /* Every href, classified. Local means this site; anything else has to be one
    of the estate's real public addresses. */
 function checkLinks(name, page, homeIds) {
